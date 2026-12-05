@@ -1,0 +1,7 @@
+# 第7週 Tinkercad の回路
+
+回路ごとに、共有リンクとスクリーンショットを1組ずつ残します。共有リンクは、Tinkercad の右上の「送信先」から取得します。コードは [code/](code/) に置きます。
+
+| 日 | 回路 | 共有リンク | スクリーンショット | コード |
+| --- | --- | --- | --- | --- |
+| 43 | 超音波距離センサーの駐車補助。TRIG → 5、ECHO → 4、ブザー → 9、ピン8 → 220Ω → LED | [Tinkercad で開く](https://www.tinkercad.com/things/3hGJetYY9Qr/editel?sharecode=IjXNqeXqNkKDZeMT-AtjycD42pt3vlfu_Vu06kZf6ug) | `images/day43-*.png` | [day43_parking_assist.ino](code/day43_parking_assist/day43_parking_assist.ino) |

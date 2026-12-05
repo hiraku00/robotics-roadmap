@@ -99,8 +99,8 @@
 
 **43日目 超音波センサーで距離を測る** → [記録](week7/README.md#43日目-超音波センサーで距離を測る)
 
-- [ ] 読む：[SunFounder ESP32「5.12 距離の測定」](https://docs.sunfounder.com/projects/esp32-starter-kit/ja/latest/arduino/basic_projects/ar_ultrasonic.html)で、超音波が往復する時間から距離を出す仕組み（30分）
-- [ ] 読む・組む：[SunFounder 3in1「6.4 駐車補助」](https://docs.sunfounder.com/projects/3in1-kit-v2/ja/latest/basic_project/ar_reversing_aid.html)をTinkercadの超音波センサーで再現する。LCDは省き、距離をシリアルに出して、近いほどブザーの間隔を短くする（60分）
+- [x] 読む：[SunFounder ESP32「5.12 距離の測定」](https://docs.sunfounder.com/projects/esp32-starter-kit/ja/latest/arduino/basic_projects/ar_ultrasonic.html)で、超音波が往復する時間から距離を出す仕組み（30分）
+- [x] 読む・組む：[SunFounder 3in1「6.4 駐車補助」](https://docs.sunfounder.com/projects/3in1-kit-v2/ja/latest/basic_project/ar_reversing_aid.html)をTinkercadの超音波センサーで再現する。LCDは省き、距離をシリアルに出して、近いほどブザーの間隔を短くする（60分）
 
 **44日目 ノイズと移動平均** → [記録](week7/README.md#44日目-ノイズと移動平均)
 
