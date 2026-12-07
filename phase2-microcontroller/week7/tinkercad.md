@@ -5,3 +5,4 @@
 | 日 | 回路 | 共有リンク | スクリーンショット | コード |
 | --- | --- | --- | --- | --- |
 | 43 | 超音波距離センサーの駐車補助。TRIG → 5、ECHO → 4、ブザー → 9、ピン8 → 220Ω → LED | [Tinkercad で開く](https://www.tinkercad.com/things/3hGJetYY9Qr/editel?sharecode=IjXNqeXqNkKDZeMT-AtjycD42pt3vlfu_Vu06kZf6ug) | `images/day43-*.png` | [day43_parking_assist.ino](code/day43_parking_assist/day43_parking_assist.ino) |
+| 44 | 43日目と同じ回路。距離にノイズを足して移動平均（N＝1・5・20） | 未取得 | `images/day44-running.webp` | [day44_moving_average.ino](code/day44_moving_average/day44_moving_average.ino) |
