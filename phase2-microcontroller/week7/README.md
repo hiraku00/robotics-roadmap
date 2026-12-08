@@ -3,7 +3,7 @@
 - フェーズ：[フェーズ2 マイコン・モーター・センサー](../README.md)
 - 日：43〜49日目（詳細は [CHECKLIST.md](../CHECKLIST.md#第7週-センサーとフィルタ) ）
 - ゴール：ノイズのある距離センサーと、ドリフトするジャイロから、使える値を取り出せる
-- 状態：進行中（44日目まで完了。次は45日目）
+- 状態：進行中（45日目まで完了。次は46日目）
 
 日ごとに「やること → 成果物 → 予想 → 結果 → 差の理由」を残します。測定や実験は、やる前に予想を書きます。
 
@@ -398,6 +398,8 @@ sensor -> clean --(+ noise -3.0..+3.0)--> raw --> [ box of N values ] --> avg
 
 **② 回路**は43日目のまま（LED とブザーは今日は使わない）。
 
+[Tinkercad で開く](https://www.tinkercad.com/things/i7wFb75SPs2-day44/editel?sharecode=YjnrG_KUmlGzYYtOq-xsWD3xTKsimB4wMY4sdhBYTLE)
+
 ![44日目の実行中の画面](images/day44-running.webp)
 
 **③ コード**（[day44_moving_average.ino](code/day44_moving_average/day44_moving_average.ino)）
@@ -602,20 +604,293 @@ N＝20 の最後では、本当の距離が 62.8cm なのに `avg` は約66だ�
 
 ## 45日目 ヒステリシスで判断する
 
-**やること**（詳細は [チェックリスト](../CHECKLIST.md#第7週-センサーとフィルタ)）
+> ひとことで：入る線（30cm）と出る線（40cm）をずらすと、同じ 35cm でも、近づくときは黄、遠ざかるときは赤になった。約30cm の物体で、ヒステリシス 0 では37行に13回切りかわり、10 では1回だった。
 
-- 組む：ros2_wsの頭脳（FORWARD / SLOW / STOP）と同じ判断を、LED3色で表すコードを書く
-- 実験：ヒステリシスを0にすると境界付近でLEDがちらつくことを確かめ、ずらす幅を変えて記録
+### この日にやったことと、分かったこと
 
-**成果物**
+| # | やったこと | 分かったこと（一言） |
+| --- | --- | --- |
+| 1 | 黄と緑の LED を足し、距離で3つの判断を表した | 30cm より近いと赤、80cm より近いと黄、それより遠いと緑 |
+| 2 | 同じ 35cm を、近い側と遠い側から作った | 色がちがう。「今の判断」を覚えているため |
+| 3 | ヒステリシスの幅を 0・2・10 に変えた | 幅が値の揺れより広いと、ちらつかない |
 
-- 
+**何に役立つか**
 
-**予想 → 結果 → 差の理由**
+| 使う場面 | どう使うか |
+| --- | --- |
+| 壁の前で止まるロボット | 「進む・止まる」を細かくくり返さないようにする |
+| エアコン・こたつ | ON と OFF の温度をずらし、頻繁な切りかえを防ぐ |
+| 暗くなったら点く照明 | 夕方の明るさの揺れで、点滅しないようにする |
+| バッテリー残量の警告 | 境目で警告が出たり消えたりしないようにする |
+
+**この日に出てくることば（判断）**
+
+| ことば | 意味 | たとえ |
+| --- | --- | --- |
+| ヒステリシス | 「入る線」と「出る線」をわざとずらすしくみ | 入口と出口が別の改札 |
+| 入る線・出る線 | その状態に入る距離と、抜ける距離 | 起きる時刻と寝る時刻 |
+| 状態（`state`） | 今どの判断か。覚えておく | 信号の今の色 |
+| ちらつき（チャタリング） | 線のそばで、判断が短い間に何度も変わること | 迷って行ったり来たり |
+| FORWARD・SLOW・STOP | 進む・ゆっくり・止まる | 青・黄・赤の信号 |
+
+**この日に出てくることば（プログラム）**
+
+| ことば | 意味 | たとえ |
+| --- | --- | --- |
+| `const int STOP = 2;` | 数字に名前をつける。読みやすくする | 番号に名札 |
+| `==` / `!=` | 等しい / 等しくない | — |
+| `digitalWrite(ピン, state == STOP)` | 条件が正しければ HIGH、ちがえば LOW | 当てはまる人だけ手を挙げる |
+| `changes++` | 回数を1増やす | カウンターを1回押す |
+
+### 0. 先に：この日に使う前提知識
+
+| 前提 | 内容 | どの日 |
+| --- | --- | --- |
+| 距離を測る | `readDistance()` | [43日目](#43日目-超音波センサーで距離を測る) |
+| ノイズと移動平均 | N＝5 の平均は、止まった物でも約2.4cm の幅で揺れた | [44日目](#44日目-ノイズと移動平均) |
+| ros2_ws の判断 | STOP は 3.0 で入り 4.0 で出る。SLOW は 8.0 と 9.0 | [ros2_ws の資料](https://github.com/hiraku00/ros2_ws/blob/main/docs/basics/03-noise-and-filters.md) |
+
+### 1. 組む：ros2_wsの頭脳（FORWARD / SLOW / STOP）と同じ判断を、LED3色で表すコードを書く。境界の「入る線」と「出る線」をずらすヒステリシス付き（60分）
+
+**① 判断の線**（ros2_ws の値を 10倍して cm にした。B. 自分で決めた値）
+
+![入る線と出る線](images/day45-hysteresis-lines.svg)
+
+| 境目 | 入る線 | 出る線 |
+| --- | --- | --- |
+| STOP | 30cm より近い | 40cm 以上 |
+| SLOW | 80cm より近い | 90cm 以上 |
+
+**② 回路**（[Tinkercad で開く](https://www.tinkercad.com/things/1gw92uF3jWQ/editel?sharecode=uphKejMUbDCQ-chc1bCQvfAlK6EQV6OgYKLFJ3g6p10)）
+
+| 配線図 | 回路図表示 |
+| --- | --- |
+| ![45日目の配線図](images/day45-wiring.png) | ![45日目の回路図](images/day45-schematic.webp) |
+
+| LED | ブレッドボードの列（短い足・長い足） | つながり |
+| --- | --- | --- |
+| 赤（STOP） | 7・8 | `D8` → 220Ω → LED → GND |
+| 緑（FORWARD） | 10・11 | `D11` → 220Ω → LED → GND |
+| 黄（SLOW） | 24・25 | `D10` → 220Ω → LED → GND |
+
+超音波センサーは43日目のまま（`TRIG` → 5、`ECHO` → 4）。ブザーは今日は使わない。
+
+```
+ASCII (same shape for each LED)
+col N   : LED short leg --- black wire (f) --- "-" rail
+col N+1 : LED long leg --- 220 ohm (g to e) --- color wire --- Dx
+```
+
+| 順番 | 場所 | つながる理由 |
+| --- | --- | --- |
+| 1 | ピン → 色の線 → 抵抗の下の足 | 同じ列の `a`〜`e` は中でつながる |
+| 2 | 抵抗 → LED の長い足 | 同じ列の `f`〜`j` は中でつながる |
+| 3 | LED の短い足 → 黒い線 → −の列 → GND | −の列は横につながる |
+
+**③ コード**（[day45_hysteresis.ino](code/day45_hysteresis/day45_hysteresis.ino)）
+
+```cpp
+// 45日目：距離で FORWARD / SLOW / STOP を判断し、3色の LED で表す（ヒステリシス付き）
+const int echoPin = 4;
+const int trigPin = 5;
+const int redPin = 8;      // STOP
+const int yellowPin = 10;  // SLOW
+const int greenPin = 11;   // FORWARD
+
+const float STOP_IN = 30;  // この距離より近いと STOP に入る
+const float SLOW_IN = 80;  // この距離より近いと SLOW に入る
+const float HYS = 10;      // ヒステリシスの幅（実験では 0・2・10）
+
+const int FORWARD = 0;
+const int SLOW = 1;
+const int STOP = 2;
+int state = FORWARD;       // いまの判断を覚えておく
+int changes = 0;           // 判断が変わった回数
+
+const int N = 5;           // 移動平均の回数
+float buf[N];
+int idx = 0;
+int count = 0;
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(echoPin, INPUT);
+  pinMode(trigPin, OUTPUT);
+  pinMode(redPin, OUTPUT);
+  pinMode(yellowPin, OUTPUT);
+  pinMode(greenPin, OUTPUT);
+  randomSeed(analogRead(A0));
+}
+
+void loop() {
+  float raw = readDistance() + random(-30, 31) / 10.0;  // ノイズを足す
+  float avg = movingAverage(raw);
+
+  // いまの状態によって、使う線をずらす
+  float stopLine = STOP_IN;
+  if (state == STOP) stopLine = STOP_IN + HYS;          // STOP 中は「出る線」
+  float slowLine = SLOW_IN;
+  if (state != FORWARD) slowLine = SLOW_IN + HYS;       // SLOW・STOP 中は「出る線」
+
+  int newState = FORWARD;
+  if (avg < stopLine) {
+    newState = STOP;
+  } else if (avg < slowLine) {
+    newState = SLOW;
+  }
+
+  if (newState != state) changes++;
+  state = newState;
+
+  // 条件が正しいときだけ HIGH（点灯）になる
+  digitalWrite(redPin, state == STOP);
+  digitalWrite(yellowPin, state == SLOW);
+  digitalWrite(greenPin, state == FORWARD);
+
+  Serial.print("avg=");
+  Serial.print(avg);
+  if (state == STOP) Serial.print(" STOP");
+  if (state == SLOW) Serial.print(" SLOW");
+  if (state == FORWARD) Serial.print(" FORWARD");
+  Serial.print(" changes=");
+  Serial.println(changes);
+
+  delay(100);
+}
+
+float movingAverage(float x) {
+  buf[idx] = x;
+  idx = (idx + 1) % N;
+  if (count < N) count++;
+  float sum = 0;
+  for (int i = 0; i < count; i++) sum += buf[i];
+  return sum / count;
+}
+
+float readDistance() {
+  digitalWrite(trigPin, LOW);
+  delayMicroseconds(2);
+  digitalWrite(trigPin, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(trigPin, LOW);
+  unsigned long duration = pulseIn(echoPin, HIGH);
+  return duration / 29.0 / 2;
+}
+```
+
+| 行 | 意味 | いつ動くか・画面に出るもの |
+| --- | --- | --- |
+| `const int …Pin` | ピン番号に名前 | 最初 |
+| `STOP_IN`・`SLOW_IN`・`HYS` | 入る線と、ずらす幅 | 実験では `HYS` だけ変えた |
+| `state`・`changes` | 今の判断と、変わった回数 | ずっと覚えている |
+| `pinMode`・`randomSeed` | 準備 | 最初に1回 |
+| `raw`・`avg` | ノイズ入りの値と、5回の平均 | 毎回 |
+| `if (state == STOP) stopLine = STOP_IN + HYS;` | STOP 中は、出る線（40）を使う | STOP 中 |
+| `if (state != FORWARD) slowLine = SLOW_IN + HYS;` | SLOW・STOP 中は、出る線（90）を使う | 進んでいないとき |
+| `if … else if` | 近いほうから順に判断する | 毎回 |
+| `if (newState != state) changes++;` | 変わったら数える | 切りかわった瞬間 |
+| `digitalWrite` 3行 | 今の判断の LED だけ点ける | 毎回 |
+| `Serial.print` | `avg=30.33 STOP changes=4` | 毎回 |
+
+**④ 動かした結果**
+
+| 106cm（FORWARD） | 94cm（FORWARD） |
+| --- | --- |
+| ![106cm](images/day45-forward-106.webp) | ![94cm](images/day45-forward-94.webp) |
+
+| 29cm（STOP） | 30.1cm（境目の実験の位置） |
+| --- | --- |
+| ![29cm](images/day45-stop.webp) | ![30cm](images/day45-boundary-30.webp) |
+
+**⑤ 同じ 35cm でも色がちがう**（予想は動かす前に書いた）
+
+| # | 動かし方 | 予想 | 結果 | ログ |
+| --- | --- | --- | --- | --- |
+| A | 20cm → 35cm へ遠ざける | 赤 | `35.65 STOP`、取り直しでは `36.65 STOP` | [1回目](logs/day45-a-first.txt)、[取り直し](logs/day45-a-retake.txt) |
+| B | 60cm へ遠ざける | 黄 | `60.21 SLOW` | [txt](logs/day45-b-c-from-far.txt) |
+| C | 60cm → 35cm へ近づける | 黄 | `34.99 SLOW` | 同上 |
+
+### 2. 実験：ヒステリシスを0にすると境界付近でLEDがちらつくことを確かめ、ずらす幅を変えて記録（30分）
+
+**① 確認ポイント**
+
+| 確認ポイント | どこで見るか | 想定 | 見えたか |
+| --- | --- | --- | --- |
+| 判断が何回変わるか | シリアルの `changes=` | 幅が広いほど少ない | 見えた |
+| LED が目で見てちらつくか | 赤と黄の LED | 幅 0 でちらつく | 見えた（予想どおり。あなたの回答） |
+
+**② 結果**（物体は 30.1cm のまま）
+
+![ヒステリシスの幅ごとの切りかわり](images/day45-flicker-compare.svg)
+
+実行の長さがそろっていないので、貼ったログの中の「行数と増え方」で比べた。
+
+| HYS | 予想 | 数えた行 | `changes` の増え方 | 37行にそろえると | ログ |
+| --- | --- | --- | --- | --- | --- |
+| 0 | ちらつく、10回以上 | 37行（9〜10秒あたり） | 27 → 40（13回） | 13回 | [txt](logs/day45-hys0.txt) |
+| 2 | たまにちらつく、数回 | 25行（始めの数秒） | 4 → 6（2回） | 約3回（目安） | [txt](logs/day45-hys2.txt) |
+| 10 | ほぼちらつかない、1回 | 37行（始めの数秒） | 1 → 2（1回） | 1回 | [txt](logs/day45-hys10.txt) |
+
+37行は約4秒（1行を約0.1秒とした計算）。
+
+**③ 理由**
+
+| 手順 | 考え方 | 値 |
+| --- | --- | --- |
+| 1 | 約30cm での `avg` の揺れ（HYS＝2 のログ） | 28.37〜32.01（幅 約3.6cm） |
+| 2 | 幅 0：線 30 をまたぐたびに変わる | 何度も変わる |
+| 3 | 幅 2：30 と 32。揺れ 3.6cm より狭い | ときどき両方の線をまたぐ |
+| 4 | 幅 10：30 と 40。揺れより広い | 一度 STOP に入ると戻らない |
+
+ros2_ws の「幅はノイズの全幅以上にする」と同じことが、自分の回路でも確かめられた。
+
+**④ 幅は広いほどよいのか**（記事外の考え。試していない）
+
+| 幅を広げすぎると | 理由 |
+| --- | --- |
+| 壁から少し離れても、STOP のまま動けない | 出る線が遠くなる |
+
+**⑤ Tinkercad と実機のちがい**
+
+| 項目 | Tinkercad（今日） | 実機（確かめていない） |
+| --- | --- | --- |
+| ノイズ | `random()` で足した ±3cm | 部品と周りしだい。測ってから幅を決める |
+| 判断の使い道 | LED を点ける | モーターの速さを変える |
+
+<details>
+<summary>つまずいた所（クリックで開く）</summary>
+
+| # | 症状 | 原因 | 直し方 |
+| --- | --- | --- | --- |
+| 1 | 1回目の A のログで、`changes` が 2 から 1 に減っていた | 実行し直したか、別の所がつながったと考えられる（このコードでは1回の実行中に減らない） | 取り直した |
+| 2 | 同じログが2回貼られ、`HYS = 10` がなかった | 貼りちがい | 切りかわる値（32.01）から `HYS = 2` と判定し、10 を送り直した |
+| 3 | 3回の実行の長さがちがい、`changes` の合計（40・6・2）では比べられなかった | Claude の指示は「約10秒の最後の数行」だったが、`HYS` 2・10 は始めの数秒しかコピーできなかった | 行数と増え方で比べた |
+| 4 | Claude が「LED がちらついたかは確かめられていない」と書いた | 「0 ちらつく」は予想で、結果も同じだった。Claude は結果のほうを聞き取れていなかった | あなたの指摘と回答で直した |
+
+</details>
+
+### この日のまとめ：予想 → 結果 → 差の理由
 
 | 何を測った／試したか | 予想 | 結果 | 差の理由 |
 | --- | --- | --- | --- |
-| | | | |
+| 20 → 35cm の色 | 赤 | 赤（STOP） | 差はない |
+| 60cm の色 | 黄 | 黄（SLOW） | 差はない |
+| 60 → 35cm の色 | 黄 | 黄（SLOW） | 差はない |
+| HYS 0・2・10 の切りかわり | 10回以上・数回・1回 | 13回・約3回・1回（37行あたり） | 差はない |
+| 最初の 100 → 60 → 20cm などの色 | 予想を書かなかった | 106・94cm は FORWARD、29cm は STOP | — |
+
+### まだ試していないこと
+
+| 試すこと | 先に書く予想 |
+| --- | --- |
+| 80cm の境目で、HYS＝0 にする | ちらつくのは何色と何色か |
+| `N` を 1 にして HYS＝10 | 切りかわりは増えるか |
+| ノイズを ±10cm にする | HYS は何 cm 必要か |
+
+### 実機を買ったらやり直すこと
+
+- 本物のノイズの幅を測ってから、`HYS` を決める
+- LED の代わりにモーターの速さを変え、境目でふらつかないか見る
 
 ## 46日目 IMU（加速度とジャイロ）の基礎
 
@@ -682,10 +957,13 @@ N＝20 の最後では、本当の距離が 62.8cm なのに `avg` は約66だ�
 | 43 | センサーの線が `A4`・`A5` にささっていた | アナログの列にさしていた | デジタルの 4・5 へ |
 | 43 | 回路図表示で LED が `D8` につながっていなかった | 確かめられていない | 紫の線を引き直した |
 | 44 | N＝1 の揺れの幅を 0cm と予想した | 「生の値との差」と「揺れの幅」の取りちがえ | 2つを分けて数えた |
+| 45 | 幅ごとの切りかわり回数が、そのまま比べられなかった | 実行の長さがそろっていなかった | 行数と増え方で比べた |
 
 教訓：配線図で合って見えても、回路図表示で線があるかを確かめる。
 
 教訓：フィルタは「ぶれ」と「遅れ」の両方を測ってから、強さを決める。
+
+教訓：ヒステリシスの幅は、値の揺れより広くする。比べる実験は、数える長さを先にそろえる。
 
 ## 分からなかったこと・あとで調べること
 
