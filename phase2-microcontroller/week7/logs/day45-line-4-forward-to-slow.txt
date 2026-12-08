@@ -1,0 +1,9 @@
+avg=104.07 FORWARD changes=3
+avg=101.82 FORWARD changes=3
+avg=99.94 FORWARD changes=3
+avg=96.09 FORWARD changes=3
+avg=92.44 FORWARD changes=3
+avg=87.05 FORWARD changes=3
+avg=82.45 FORWARD changes=3
+avg=77.74 SLOW changes=4
+avg=74.97 SLOW changes=4
