@@ -1139,6 +1139,8 @@ Unused pins        : XDA , XCL   (not implemented in the simulator)
 
 コードは [day46_mpu6050_pitch.ino](code/day46_mpu6050_pitch/day46_mpu6050_pitch.ino)。`setup()` は例題のまま、`loop()` だけを書き換えた。
 
+[Wokwi で開く（自分の改造版）](https://wokwi.com/projects/482927885707493377)
+
 ```cpp
 void loop() {
   sensors_event_t a, g, temp;
