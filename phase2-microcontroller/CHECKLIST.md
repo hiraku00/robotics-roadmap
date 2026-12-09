@@ -115,11 +115,11 @@
 
 **46日目 IMU（加速度とジャイロ）の基礎** → [記録](week7/README.md#46日目-imu加速度とジャイロの基礎)
 
-- [ ] 読む：[SunFounder「加速度センサー & ジャイロスコープモジュール（MPU6050）」](https://docs.sunfounder.com/projects/ultimate-sensor-kit/ja/latest/components_basic/05-component_mpu6050.html)。3軸の向きと、何が測れるか（30分）
-- [ ] 読む：[おもろ家「Arduino 入門 番外編 06【I2C通信 とは】」](https://omoroya.com/arduino-extra-edition-06/)。MPU6050がつながる「I2C」（2本の線SDA・SCLで複数の部品と会話する方式）と、部品ごとの番号「I2Cアドレス」の調べ方（30分）
-- [ ] 調べる：Wokwiの部品説明から、MPU6050のI2Cアドレス（0x68、AD0ピンをVCCにつなぐと0x69）と、SDA・SCLのピンを自分で見つけてメモする。元記事のマイルストーン「データシートを読んで、チュートリアルなしでI2Cセンサーをつなぐ」の練習です（10分）
-- [ ] 組む：Wokwiの[MPU6050の部品説明](https://docs.wokwi.com/parts/wokwi-mpu6050)にある「X/Y/Z acceleration plotter」の例題を開き、シミュレーション中に加速度と回転の値を動かして出力を見る（英語、例題を開くだけ）（40分）
-- [ ] 改造：加速度のYとZから、`atan2()` で傾き角（ピッチ）を出してシリアルに表示する（30分）
+- [x] 読む：[SunFounder「加速度センサー & ジャイロスコープモジュール（MPU6050）」](https://docs.sunfounder.com/projects/ultimate-sensor-kit/ja/latest/components_basic/05-component_mpu6050.html)。3軸の向きと、何が測れるか（30分）
+- [x] 読む：[おもろ家「Arduino 入門 番外編 06【I2C通信 とは】」](https://omoroya.com/arduino-extra-edition-06/)。MPU6050がつながる「I2C」（2本の線SDA・SCLで複数の部品と会話する方式）と、部品ごとの番号「I2Cアドレス」の調べ方（30分）
+- [x] 調べる：Wokwiの部品説明から、MPU6050のI2Cアドレス（0x68、AD0ピンをVCCにつなぐと0x69）と、SDA・SCLのピンを自分で見つけてメモする。元記事のマイルストーン「データシートを読んで、チュートリアルなしでI2Cセンサーをつなぐ」の練習です（10分）
+- [x] 組む：Wokwiの[MPU6050の部品説明](https://docs.wokwi.com/parts/wokwi-mpu6050)にある「X/Y/Z acceleration plotter」の例題を開き、シミュレーション中に加速度と回転の値を動かして出力を見る（英語、例題を開くだけ）（40分）
+- [x] 改造：加速度のYとZから、`atan2()` で傾き角（ピッチ）を出してシリアルに表示する（30分）
 
 **47日目 相補フィルタをPythonで作る** → [記録](week7/README.md#47日目-相補フィルタをpythonで作る)
 
