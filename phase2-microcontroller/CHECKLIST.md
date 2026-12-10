@@ -123,9 +123,9 @@
 
 **47日目 相補フィルタをPythonで作る** → [記録](week7/README.md#47日目-相補フィルタをpythonで作る)
 
-- [ ] 読む：[Complementary filter and relative orientation（Hackster）](https://www.hackster.io/hibit/complementary-filter-and-relative-orientation-with-mpu9250-d4f79d)の「Accelerometer angles」から「Complementary filters」まで（英語、20分）。加速度は止まっていると正確だが揺れに弱い、ジャイロは速い動きに強いが積分でずれていく、の2点が要点
-- [ ] 作る：手元のMacのPythonで、傾き10度で静止している板のデータを作る。ジャイロには小さな偏り（0.5度/秒など）、加速度には揺れのノイズを足す（40分）
-- [ ] 比べる：ジャイロを積分しただけの角度、加速度だけの角度、相補フィルタ `angle = 0.98 × (angle + gyro × dt) + 0.02 × accAngle` の3本をmatplotlibで重ねる。ジャイロだけの線がずれていき、フィルタの線がずれないことを確認（筆者の「最も重要な教訓」）（40分）
+- [x] 読む：[Complementary filter and relative orientation（Hackster）](https://www.hackster.io/hibit/complementary-filter-and-relative-orientation-with-mpu9250-d4f79d)の「Accelerometer angles」から「Complementary filters」まで（英語、20分）。加速度は止まっていると正確だが揺れに弱い、ジャイロは速い動きに強いが積分でずれていく、の2点が要点
+- [x] 作る：手元のMacのPythonで、傾き10度で静止している板のデータを作る。ジャイロには小さな偏り（0.5度/秒など）、加速度には揺れのノイズを足す（40分）
+- [x] 比べる：ジャイロを積分しただけの角度、加速度だけの角度、相補フィルタ `angle = 0.98 × (angle + gyro × dt) + 0.02 × accAngle` の3本をmatplotlibで重ねる。ジャイロだけの線がずれていき、フィルタの線がずれないことを確認（筆者の「最も重要な教訓」）（40分）
 
 **48日目 Arduinoに相補フィルタを載せる** → [記録](week7/README.md#48日目-arduinoに相補フィルタを載せる)
 
